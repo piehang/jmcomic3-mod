@@ -5,6 +5,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export IPHONEOS_DEPLOYMENT_TARGET="14.0"
+export APPLE_DEVELOPMENT_TEAM="${APPLE_DEVELOPMENT_TEAM:-0000000000}"
+
 OUT_IPA="$ROOT_DIR/天堂-JMComic3-RS-v2.1.12-ios-arm64.ipa"
 ORIG_CONF="$ROOT_DIR/src-tauri/tauri.conf.json"
 BACKUP_CONF="$(mktemp)"
@@ -30,7 +33,15 @@ node -e '
   const merged = {
     ...base,
     ...ios,
-    bundle: { ...(base.bundle || {}), ...(ios.bundle || {}) },
+    bundle: {
+      ...(base.bundle || {}),
+      ...(ios.bundle || {}),
+      iOS: {
+        ...((base.bundle && base.bundle.iOS) || {}),
+        ...((ios.bundle && ios.bundle.iOS) || {}),
+        developmentTeam: process.env.APPLE_DEVELOPMENT_TEAM || "0000000000",
+      },
+    },
   };
   fs.writeFileSync("src-tauri/tauri.conf.json", JSON.stringify(merged, null, 2));
 '
@@ -41,7 +52,7 @@ fi
 
 npx tauri icon "$ROOT_DIR/src-tauri/icons/ios-icon-1024.png"
 
-echo "==> 3. Patching iOS Info.plist (display name, ATS, orientations, deployment target)"
+echo "==> 3. Patching iOS Info.plist & disabling Xcode signing in project.pbxproj"
 INFO_PLIST="$(find "$ROOT_DIR/src-tauri/gen/apple" -name "Info.plist" -path "*_iOS*" | head -n 1)"
 if [ -n "$INFO_PLIST" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 天堂" "$INFO_PLIST" 2>/dev/null \
@@ -53,48 +64,41 @@ if [ -n "$INFO_PLIST" ]; then
     || /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$INFO_PLIST"
 fi
 
-echo "==> 4. Building unsigned ARM64 .app via xcodebuild (no paid Apple Developer cert needed)"
-XCODEPROJ="$(find "$ROOT_DIR/src-tauri/gen/apple" -maxdepth 2 -name "*.xcodeproj" | head -n 1)"
-if [ -z "$XCODEPROJ" ]; then
-  echo "ERROR: Xcode project not found under src-tauri/gen/apple" >&2
-  exit 1
+PBXPROJ="$(find "$ROOT_DIR/src-tauri/gen/apple" -name "project.pbxproj" | head -n 1)"
+if [ -n "$PBXPROJ" ]; then
+  node -e '
+    const fs = require("fs");
+    const p = process.argv[1];
+    let s = fs.readFileSync(p, "utf8");
+    // Disable automatic code signing in every buildSettings block so unsigned archive succeeds
+    s = s.replace(/CODE_SIGN_STYLE = [^;]+;/g, "CODE_SIGN_STYLE = Manual;");
+    s = s.replace(/DEVELOPMENT_TEAM = [^;]+;/g, "DEVELOPMENT_TEAM = \"\";");
+    s = s.replace(/buildSettings = \{/g, "buildSettings = {\n\t\t\t\tCODE_SIGNING_ALLOWED = NO;\n\t\t\t\tCODE_SIGNING_REQUIRED = NO;\n\t\t\t\tCODE_SIGN_IDENTITY = \"\";\n\t\t\t\tEXPANDED_CODE_SIGN_IDENTITY = \"\";");
+    fs.writeFileSync(p, s, "utf8");
+  ' "$PBXPROJ"
 fi
 
-SCHEME="$(xcodebuild -list -project "$XCODEPROJ" | awk '/Schemes:/{flag=1;next} flag && /_iOS/{gsub(/^[ \t]+|[ \t]+$/,""); print; exit}')"
-if [ -z "$SCHEME" ]; then
-  SCHEME="jmcomic3-rs_iOS"
+echo "==> 4. Running tauri ios build (aarch64 release; export step allowed to skip when unsigned)"
+rm -rf "$ROOT_DIR/Payload" "$OUT_IPA"
+npx tauri ios build --target aarch64 --ci || true
+
+echo "==> 5. Locating built .ipa or .app bundle"
+BUILT_IPA="$(find "$ROOT_DIR/src-tauri/gen/apple/build" -name "*.ipa" 2>/dev/null | head -n 1 || true)"
+if [ -n "$BUILT_IPA" ]; then
+  cp "$BUILT_IPA" "$OUT_IPA"
+else
+  APP_BUNDLE="$(find "$ROOT_DIR/src-tauri/gen/apple/build" -name "*.app" -type d 2>/dev/null | head -n 1 || true)"
+  if [ -z "$APP_BUNDLE" ]; then
+    echo "ERROR: Neither .ipa nor .app found under src-tauri/gen/apple/build" >&2
+    find "$ROOT_DIR/src-tauri/gen/apple" -maxdepth 4 >&2 || true
+    exit 1
+  fi
+  echo "    Packaging unsigned .app: $APP_BUNDLE"
+  mkdir -p "$ROOT_DIR/Payload"
+  cp -R "$APP_BUNDLE" "$ROOT_DIR/Payload/"
+  zip -qr9 -y "$OUT_IPA" Payload
+  rm -rf "$ROOT_DIR/Payload"
 fi
-echo "    Project: $XCODEPROJ | Scheme: $SCHEME"
-
-DD_DIR="$ROOT_DIR/build-ios-dd"
-rm -rf "$DD_DIR" "$ROOT_DIR/Payload" "$OUT_IPA"
-
-xcodebuild \
-  -project "$XCODEPROJ" \
-  -scheme "$SCHEME" \
-  -configuration release \
-  -sdk iphoneos \
-  -arch arm64 \
-  -derivedDataPath "$DD_DIR" \
-  IPHONEOS_DEPLOYMENT_TARGET=14.0 \
-  CODE_SIGN_IDENTITY="" \
-  CODE_SIGNING_REQUIRED=NO \
-  CODE_SIGNING_ALLOWED=NO \
-  AD_HOC_CODE_SIGNING_ALLOWED=YES \
-  ONLY_ACTIVE_ARCH=NO \
-  build
-
-APP_BUNDLE="$(find "$DD_DIR/Build/Products/release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)"
-if [ -z "$APP_BUNDLE" ]; then
-  echo "ERROR: Built .app bundle not found in $DD_DIR/Build/Products/release-iphoneos" >&2
-  exit 1
-fi
-
-echo "==> 5. Packaging IPA: $OUT_IPA"
-mkdir -p "$ROOT_DIR/Payload"
-cp -R "$APP_BUNDLE" "$ROOT_DIR/Payload/"
-zip -qr9 -y "$OUT_IPA" Payload
-rm -rf "$ROOT_DIR/Payload" "$DD_DIR"
 
 ls -lh "$OUT_IPA"
 echo "iOS IPA build succeeded: $OUT_IPA"
