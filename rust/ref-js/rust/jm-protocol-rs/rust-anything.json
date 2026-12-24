@@ -1,0 +1,170 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "protocol.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "jm-protocol-rs",
+  "exports": [
+    {
+      "name": "buildTokenparam",
+      "file": "protocol.js",
+      "line": 17,
+      "params": [
+        {
+          "name": "ts",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildToken",
+      "file": "protocol.js",
+      "line": 25,
+      "params": [
+        {
+          "name": "ts",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sliceCount",
+      "file": "protocol.js",
+      "line": 33,
+      "params": [
+        {
+          "name": "aid",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pageStem",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "needsUnscramble",
+      "file": "protocol.js",
+      "line": 52,
+      "params": [
+        {
+          "name": "imageUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "aid",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "scrambleId",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "extractPageStem",
+      "file": "protocol.js",
+      "line": 64,
+      "params": [
+        {
+          "name": "imageUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fallbackPage",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "computeStripPlanJson",
+      "file": "protocol.js",
+      "line": 83,
+      "params": [
+        {
+          "name": "imgHeight",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "numSlices",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "decryptHostPayloadText",
+      "file": "protocol.js",
+      "line": 110,
+      "params": [
+        {
+          "name": "ciphertextB64",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc",
+  "end_state": "replace"
+}

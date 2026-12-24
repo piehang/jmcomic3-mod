@@ -1,0 +1,21 @@
+[package]
+name = "jmcomic3-rs"
+version.workspace = true
+edition.workspace = true
+description = "天堂 - JMComic3 v2.1.12 纯净跨平台 Rust 阅读器"
+
+[lib]
+name = "jmcomic3_rs_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+futures-util = "0.3"
+jm-core = { path = "../crates/jm-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs"] }
+url = "2"

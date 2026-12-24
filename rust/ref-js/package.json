@@ -1,0 +1,6 @@
+{
+  "name": "jmcomic3-protocol-ref",
+  "version": "2.1.12",
+  "private": true,
+  "description": "Extracted JMComic3 v2.1.12 deterministic protocol functions from jmcomic3-mod/assets/public/static/js/main.4bc249e2.js for rust-anything equivalence verification."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "jmcomic3-rs",
+  "version": "2.1.12",
+  "private": true,
+  "description": "天堂 — JMComic3 v2.1.12 纯净跨平台 Rust + Tauri v2 重构版",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

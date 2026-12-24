@@ -1,0 +1,23 @@
+# Build outputs & caches
+/target/
+/src-tauri/target/
+/src-tauri/gen/
+/node_modules/
+/build-ios-dd/
+/Payload/
+
+# Local reference APK & unpacked Mod assets (keep repo lightweight)
+/reference/
+
+# Local signing secrets & built installers
+*.jks
+*.keystore
+*.exe
+*.apk
+*.idsig
+*.ipa
+*.dmg
+*.node
+/rust/ref-js/rust/*/target/
+/rust/ref-js/rust/*/cases.jsonl
+/rust/ref-js/rust/audit.jsonl
