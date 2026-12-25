@@ -3,8 +3,9 @@
 > [!TIP]
 > **全新 Rust 跨平台重构版（Windows / Android / iOS）已发布！**
 > - 纯 Rust 核心 + Tauri v2 打造，零广告、无游戏/电影板块、多 CDN 并发容灾与 2.2s 对冲竞速、多线程原生拼图还原，APK 瘦身约 60%（10.19 MB），新增 Windows 单文件 EXE（10.00 MB）与 iOS ARM64 IPA（3.68 MB）。
-> - **源码分支**：[ust-rewrite](https://github.com/piehang/jmcomic3-mod/tree/rust-rewrite)
-> - **三端安装包下载**：[Releases (2.1.12-rs)](https://github.com/piehang/jmcomic3-mod/releases/tag/v2.1.12-rs)
+> - **源码分支**：[`rust-rewrite`](https://github.com/piehang/jmcomic3-mod/tree/rust-rewrite)
+> - **三端安装包下载**：[Releases (`v2.1.12-rs`)](https://github.com/piehang/jmcomic3-mod/releases/tag/v2.1.12-rs)
+
 基于官方 v2.1.12 APK 的本地逆向修改版，仅供个人学习研究使用。
 
 ## 修改清单
